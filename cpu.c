@@ -36,21 +36,21 @@ status_t cpu_init()
     status = bus_read_byte(CPU_RESET_VECTOR, &start_addr_lower);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_read_byte failed with status = %d", status);
+        printf("bus_read_byte failed with status = %d\n", status);
         return status;
     }
 
     status = bus_read_byte(CPU_RESET_VECTOR+1, &start_addr_upper);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_read_byte failed with status = %d", status);
+        printf("bus_read_byte failed with status = %d\n", status);
         return status;
     }
 
     status = bus_register_device(BUS_DEVICE_CPU, &g_cpu_events);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_register_device failed with status = %d", status);
+        printf("bus_register_device failed with status = %d\n", status);
         return status;
     }
 

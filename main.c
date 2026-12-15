@@ -6,6 +6,7 @@
 #include "cpu.h"
 #include "memory.h"
 #include "status.h"
+#include "cartridge.h"
 
 status_t initialize_hardware()
 {
@@ -48,7 +49,7 @@ int main(int argc, char *argv[])
 
     printf("argc = %d\n", argc);
 
-    status = bus_load_rom(rom_file_path);
+    status = cartridge_init(rom_file_path);
     if (status != STATUS_SUCCESS)
     {
         printf("Failed with error %d\n", status);

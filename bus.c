@@ -8,19 +8,6 @@
 #define NUM_APU_REGISTERS   0x20
 #define EXPANSION_ROM_SIZE  0x2000
 #define SRAM_SIZE           0x2000
-#define PRG_ROM_SIZE        0x4000
-
-#define INES_MAGIC_NUMBER   0x1A53454E
-
-typedef struct 
-{
-    uint32_t    magic_number;
-    uint8_t     prg_rom_size;
-    uint8_t     chr_rom_size;
-    uint8_t     ctrl1;
-    uint8_t     ctrl2;
-    uint8_t     padding[7];     // Last 7 bytes of the header are reserved for future upgrades
-} INES_Header_t;
 
 // Holds stub buffers for any unimplemented hardware devices
 typedef struct
@@ -29,8 +16,6 @@ typedef struct
     uint8_t APU_Registers[NUM_APU_REGISTERS];
     uint8_t Expansion_ROM[EXPANSION_ROM_SIZE];
     uint8_t SRAM[SRAM_SIZE];
-    uint8_t PRG_ROM_Lower_Bank[PRG_ROM_SIZE];
-    uint8_t PRG_ROM_Upper_Bank[PRG_ROM_SIZE];
 } Memory_t;
 
 // Global memory instance
@@ -83,17 +68,11 @@ static bus_route_t s_decode_address(uint16_t addr)
         route.device   = BUS_DEVICE_SRAM;
         route.fallback = &g_memory.SRAM[addr & 0x1FFF];
     }
-    else if (addr < 0xC000)
-    {
-        // The address lies in the PRG-ROM lower bank
-        route.device   = BUS_DEVICE_PRG_ROM;
-        route.fallback = &g_memory.PRG_ROM_Lower_Bank[addr & 0x3FFF];
-    }
     else
     {
-        // The address lies in the PRG-ROM upper bank
+        // The address lies in the PRG-ROM
         route.device   = BUS_DEVICE_PRG_ROM;
-        route.fallback = &g_memory.PRG_ROM_Upper_Bank[addr & 0x3FFF];
+        route.fallback = NULL;
     }
 
     return route;
@@ -104,83 +83,6 @@ status_t bus_init()
     // Reset global variables
     memset(&g_memory, 0, sizeof(Memory_t));
     memset(g_device_events, 0, sizeof(g_device_events)); 
-
-    return STATUS_SUCCESS;
-}
-
-status_t bus_load_rom(char* rom_file_path)
-{
-    if (rom_file_path == NULL)
-    {
-        printf("Invalid parameters/file path\n");
-        return STATUS_EINVALIDPARAMS;
-    }
-
-    FILE *file = fopen(rom_file_path, "rb");
-    if (file == NULL) {
-        printf("Error: Unable to open %s\n", rom_file_path);
-        return STATUS_EFILEERROR;
-    }
-
-    // Read iNES header
-    INES_Header_t header = {0};
-    size_t bytes_read = fread(&header, 1, sizeof(INES_Header_t), file);
-    if (bytes_read != sizeof(INES_Header_t))
-    {
-        printf("Error: Read %d of bytes from %s ROM header instead of %d\n", bytes_read, rom_file_path, sizeof(INES_Header_t));
-        return STATUS_EFILEERROR;
-    }
-
-    if (INES_MAGIC_NUMBER != header.magic_number)
-    {
-        printf("Error: %s is not a valid iNES ROM\n", rom_file_path);
-        return STATUS_EFILEERROR;
-    }
-
-    printf("Magic number = 0x%x\n", header.magic_number);
-    printf("PRG ROM size = %d\n", header.prg_rom_size);
-    printf("CHR ROM size = %d\n", header.chr_rom_size);
-
-    // TODO: Until mappers are supported, default to mapper 0 behavior
-    uint8_t mapper_number = (header.ctrl1 & 0xF0) | ((header.ctrl1 >> 4) & 0xF);
-    printf("Mapper number = %d\n", mapper_number);
-
-    if (mapper_number != 0)
-    {
-        printf("Error: Mapper numbers other than 0 are currently unsupported");
-        return STATUS_EINVALIDPARAMS;
-    }
-    else if ((header.prg_rom_size == 0) || (header.prg_rom_size > 2))
-    {
-        printf("Error: Invalid number of PRG-ROM banks (%d banks)", header.prg_rom_size);
-        return STATUS_EINVALIDPARAMS;
-    }
-
-    // Load PRG-ROM segments into lower bank.
-    bytes_read = fread(g_memory.PRG_ROM_Lower_Bank, 1, PRG_ROM_SIZE, file);
-    if (bytes_read != PRG_ROM_SIZE)
-    {
-        printf("Error: Read %d of bytes instead of %d\n", bytes_read, PRG_ROM_SIZE);
-        return STATUS_EFILEERROR;
-    }
-
-    if (header.prg_rom_size == 2)
-    {
-        // If there is another segment, load it into the upper bank
-        bytes_read = fread(g_memory.PRG_ROM_Upper_Bank, 1, PRG_ROM_SIZE, file);
-        if (bytes_read != PRG_ROM_SIZE)
-        {
-            printf("Error: Read %d of bytes instead of %d\n", bytes_read, PRG_ROM_SIZE);
-            return STATUS_EFILEERROR;
-        }
-    }
-    else
-    {
-        // Copy lower bank into upper bank
-        memcpy(g_memory.PRG_ROM_Upper_Bank, g_memory.PRG_ROM_Lower_Bank, PRG_ROM_SIZE);
-    }
-
-    fclose(file);
 
     return STATUS_SUCCESS;
 }

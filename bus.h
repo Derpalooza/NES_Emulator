@@ -26,10 +26,7 @@ typedef enum
 } bus_device_t;
 
 // Initialize the bus before operation
-status_t bus_init();
-
-// Load a ROM into memory
-status_t bus_load_rom(char* rom_file_path);
+status_t bus_init(void);
 
 // Devices mapped to the NES are sensitive to reads, writes, and clock cycles. Each device registered to the
 // bus must provide implementations for the events it wants to subscribe to
@@ -42,6 +39,6 @@ status_t bus_read_byte(uint16_t addr, uint8_t* data);
 status_t bus_write_byte(uint16_t addr, uint8_t data);
 
 // Advance the system by one clock cycle and drive all devices currently subscribing to the clock
-status_t bus_execute_clock_cycle();
+status_t bus_execute_clock_cycle(void);
 
 #endif

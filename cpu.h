@@ -3,8 +3,6 @@
 
 #include "status.h"
 
-#include <stdint.h>
-
 // Put CPU to initial state
 status_t cpu_init();
 
