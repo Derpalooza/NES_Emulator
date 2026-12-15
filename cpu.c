@@ -12,6 +12,8 @@
 #define CPU_RESET_VECTOR                   0xFFFC
 #define STACK_POINTER_RESET                0x00
 
+static status_t cpu_execute_cycle();
+
 // The CPU initiates reads and writes, but isn't sensitive to them. We only need to subscribe to the clock 
 static const bus_events_t g_cpu_events = {
     .on_clock_cycle = cpu_execute_cycle,
@@ -74,7 +76,7 @@ status_t cpu_init()
 }
 
 // Advance the CPU by one cycle
-status_t cpu_execute_cycle()
+static status_t cpu_execute_cycle()
 {
     status_t status = STATUS_SUCCESS;
 
