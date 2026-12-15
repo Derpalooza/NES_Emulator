@@ -7,12 +7,6 @@
 #include "bus.h"
 #include "mapper.h"
 
-#define ARRAY_SIZE(a)    (sizeof(a) / sizeof((a)[0]))
-
-static mapper_api_t s_mapper_table[] = {
-    [0] = {nrom_load, nrom_read, nrom_write},
-};
-
 status_t cartridge_init(const char* rom_file_path)
 {
     status_t status = STATUS_SUCCESS;
@@ -20,6 +14,7 @@ status_t cartridge_init(const char* rom_file_path)
     FILE *file = NULL;
     size_t bytes_read = 0;
     uint8_t mapper_number = 0;
+    mapper_api_t* mapper_table = NULL;
 
     if (rom_file_path == NULL)
     {
@@ -70,17 +65,20 @@ status_t cartridge_init(const char* rom_file_path)
 
     if (status == STATUS_SUCCESS)
     {
-        if (mapper_number >= ARRAY_SIZE(s_mapper_table) ||
-            s_mapper_table[mapper_number].mapper_load == NULL ||
-            s_mapper_table[mapper_number].mapper_read == NULL ||
-            s_mapper_table[mapper_number].mapper_write == NULL)
+        mapper_table = mapper_api_get(mapper_number);
+
+        if (mapper_number >= NUM_MAPPERS ||
+            mapper_table == NULL ||
+            mapper_table->mapper_load == NULL ||
+            mapper_table->mapper_read == NULL ||
+            mapper_table->mapper_write == NULL)
         {
             printf("Error: Unsupported mapper %d\n", mapper_number);
             status = STATUS_EINVALIDPARAMS;
         }
         else
         {
-            status = s_mapper_table[mapper_number].mapper_load(file, &header);
+            status = mapper_table->mapper_load(file, &header);
             if (status != STATUS_SUCCESS)
             {
                 printf("Error: nrom_load failed with rc = %d\n", status);
@@ -92,8 +90,8 @@ status_t cartridge_init(const char* rom_file_path)
     {
         bus_events_t mapper_events = {
             .on_clock_cycle = NULL,
-            .on_read = s_mapper_table[mapper_number].mapper_read,
-            .on_write = s_mapper_table[mapper_number].mapper_write
+            .on_read = mapper_table->mapper_read,
+            .on_write = mapper_table->mapper_write
         };
 
         status = bus_register_device(BUS_DEVICE_PRG_ROM, &mapper_events);

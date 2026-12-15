@@ -1,13 +1,19 @@
 #ifndef _MAPPER_H_
 #define _MAPPER_H_
 
-#include "status.h"
 #include <stdint.h>
 #include <stdio.h>
+
+#include "status.h"
 
 // Common util definitions for mapper implementations
 
 #define INES_MAGIC_NUMBER   0x1A53454E
+
+typedef enum {
+    MAPPER_NROM = 0,
+    NUM_MAPPERS,
+} mapper_number_t;
 
 typedef struct 
 {
@@ -25,9 +31,8 @@ typedef struct {
     status_t (*mapper_write)(uint16_t addr, uint8_t data);
 } mapper_api_t;
 
+// Return the mapper functions corresponding to the mapper number.
+// Returns null if mapper is unsupported
+mapper_api_t* mapper_api_get(mapper_number_t mapper_number);
 
-// API for Mapper 0 (NROM)
-status_t nrom_load(FILE* rom, INES_Header_t* header);
-status_t nrom_read(uint16_t addr, uint8_t *data);
-status_t nrom_write(uint16_t addr, uint8_t data);
 #endif
