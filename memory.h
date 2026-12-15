@@ -2,9 +2,9 @@
 #define _MEMORY_H_
 
 #include <stdint.h>
-
 #include "status.h"
 
+// Bus must be initialized prior to initializing memory
 status_t memory_init(void);
 
 // Bus event implementations

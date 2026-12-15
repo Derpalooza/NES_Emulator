@@ -1,4 +1,8 @@
 #include "memory.h"
+
+#include <string.h>
+#include <stdio.h>
+
 #include "nes_memory_map.h"
 #include "bus.h"
 

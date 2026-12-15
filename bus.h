@@ -16,8 +16,12 @@ typedef struct {
 typedef enum
 {
     BUS_DEVICE_CPU = 0,
-    BUS_DEVICE_PPU,
     BUS_DEVICE_RAM,
+    BUS_DEVICE_PPU,
+    BUS_DEVICE_APU,
+    BUS_DEVICE_EXPANSION_ROM,
+    BUS_DEVICE_SRAM,
+    BUS_DEVICE_PRG_ROM,
     NUM_BUS_DEVICES,
 } bus_device_t;
 

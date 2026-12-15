@@ -69,6 +69,8 @@ status_t cpu_init()
 
     g_cpu.current_opcode_cycles = 0;
     g_cpu.operand = 0;
+
+    return status;
 }
 
 // Advance the CPU by one cycle

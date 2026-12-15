@@ -4,7 +4,29 @@
 
 #include "bus.h"
 #include "cpu.h"
+#include "memory.h"
 #include "status.h"
+
+status_t initialize_hardware()
+{
+    status_t status = STATUS_SUCCESS;
+
+    status = memory_init();
+    if (status != STATUS_SUCCESS)
+    {
+        printf("memory_init failed with error %d\n", status);
+        return status;
+    }
+
+    status = cpu_init();
+    if (status != STATUS_SUCCESS)
+    {
+        printf("cpu_init failed with error %d\n", status);
+        return status;
+    }
+
+    return status;
+}
 
 int main(int argc, char *argv[])
 {
@@ -20,7 +42,7 @@ int main(int argc, char *argv[])
     status = bus_init();
     if (status != STATUS_SUCCESS)
     {
-        printf("Failed with error %d\n", status);
+        printf("bus_init failed with error %d\n", status);
         return -1;
     }
 
@@ -35,7 +57,12 @@ int main(int argc, char *argv[])
 
     printf("argc = %d\n", argc);
 
-    cpu_init();
+    status = initialize_hardware();
+    if (status != STATUS_SUCCESS)
+    {
+        printf("Hardware initialization failed with error %d\n", status);
+        return -1;
+    }
 
     while (true)
     {
