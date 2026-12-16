@@ -1,14 +1,14 @@
 # NES Emulator (C)
 
-A work-in-progress Nintendo Entertainment System (NES) emulator written in C.  
-The project currently focuses on the 6502 CPU core, basic bus/memory mapping, and iNES ROM loading.
+This is an emulator for the Nintendo Entertainment System (NES) written in C. This is a project I undertook
+in order to dip my toes in emulation.
 
 ## Status
 
 This is an early-stage emulator and is **not yet playable**.
 
 Currently implemented:
-- Basic emulator loop (`main.c`) that runs the system clock-by-clock
+- Basic emulator loop (`src/main.c`) that runs the system clock-by-clock
 - Bus/device abstraction with clock/read/write callbacks
 - iNES ROM loading (mapper 0 / NROM only)
 - CPU initialization from the 6502 reset vector (`$FFFC/$FFFD`)
@@ -25,47 +25,55 @@ Not implemented yet:
 - Interrupt handling/timing accuracy beyond current scaffold
 - Frontend/rendering/audio output
 
-## Project Structure
-
-- `main.c` — Program entry point; loads a ROM and runs the CPU/bus loop
-- `bus.c`, `bus.h` — Bus implementation, ROM loading, address routing, device registration
-- `cpu.c`, `cpu.h` — CPU initialization and per-cycle execution
-- `cpu_internal.c`, `cpu_internal.h` — CPU helpers (flags, register handling, addressing-mode helpers, debug output)
-- `opcode.c`, `opcode.h` — Opcode handlers and opcode jump table
-- `memory.c`, `memory.h` — RAM device module (work-in-progress / not fully integrated)
-- `nes_memory_map.h` — NES CPU memory map constants
-- `status.h` — Common status/error codes
-- `Docs/` — Reference materials (6502/NES docs, diagrams, notes)
-- `nes-test-roms-master/` — NES test ROM collection for development/validation
-
 ## Requirements
 
-- A C compiler (e.g. GCC or Clang)
+- [CMake](https://cmake.org/) 3.16 or newer
+- A console C toolchain: GCC/MinGW-w64 or Clang, plus its `make` (MinGW Makefiles) or Ninja generator
 - A compatible iNES ROM file (`.nes`) using mapper 0
 
 > Note: This project is under active development and may require minor source/build fixes depending on the current state of the code.
 
-## Build (example)
+## Build
 
-From the project root:
+The project uses CMake and has been verified on Windows with TDM-GCC 9.2.0 and CMake 3.16. All generated files live in `build/`.
 
-```bash
-gcc main.c bus.c cpu.c cpu_internal.c opcode.c memory.c -o nes_emu
+### Configure
+
+From the project root, using MinGW Makefiles:
+
+```powershell
+cmake -S . -B build -G "MinGW Makefiles" -DCMAKE_BUILD_TYPE=Release
 ```
 
-If your toolchain/build setup differs, compile all `.c` source files in the repository root together.
+Or, if you have Ninja installed:
+
+```powershell
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release
+```
+
+If the generator is omitted, CMake picks a default for your environment. Set `-DCMAKE_BUILD_TYPE=Debug` for a debug build (symbols, no optimization).
+
+### Build
+
+```powershell
+cmake --build build
+```
+
+The executable is written to `build\nes.exe` (on Windows) or `build/nes` on other platforms.
 
 ## Run
 
-```bash
-./nes_emu path/to/rom.nes
-```
-
-Example (Windows PowerShell):
-
 ```powershell
-.\nes_emu.exe .\path\to\rom.nes
+.\build\nes.exe path\to\rom.nes
 ```
+
+On other platforms:
+
+```bash
+./build/nes path/to/rom.nes
+```
+
+The path to the ROM is resolved relative to the current working directory, so an absolute path is the simplest option when running from `build/`.
 
 The emulator currently prints CPU/debug information to the console while executing cycles.
 
@@ -76,24 +84,6 @@ The emulator currently prints CPU/debug information to the console while executi
 - Supported PRG-ROM size: **1 or 2 x 16KB banks**
   - 1-bank ROMs are mirrored into the upper PRG-ROM bank
 - Unsupported mappers/ROM layouts will fail to load
-
-## Development Notes
-
-- The CPU is driven by the bus clock (`bus_execute_clock_cycle()`), which calls registered device clock handlers.
-- Opcode execution is implemented as a state machine to model cycle-by-cycle behavior.
-- Many opcodes are still unimplemented (`NULL` entries in the opcode table).
-- The codebase includes both bus-side memory routing and a separate RAM module (`memory.c`), indicating ongoing refactoring.
-
-## Roadmap (suggested)
-
-- [ ] Complete 6502 instruction set coverage
-- [ ] Stabilize bus/RAM architecture
-- [ ] Add interrupt support (NMI/IRQ/BRK behavior)
-- [ ] Implement PPU
-- [ ] Implement APU
-- [ ] Add controller input
-- [ ] Add a simple frontend (window/rendering/audio)
-- [ ] Add automated test ROM execution/log comparison
 
 ## References
 

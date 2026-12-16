@@ -476,9 +476,11 @@ status_t get_operand(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			break;
 		default:
 			printf("Addressing mode 0x%x not implemented yet\n", addr_mode);
-			return STATUS_EINVALIDPARAMS;
+			status = STATUS_EINVALIDPARAMS;
 			break;
 	}
+
+	return status; 
 }
 
 // Flag (Processor Status) Instructions
