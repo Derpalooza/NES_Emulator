@@ -476,9 +476,11 @@ status_t get_operand(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			break;
 		default:
 			printf("Addressing mode 0x%x not implemented yet\n", addr_mode);
-			return STATUS_EINVALIDPARAMS;
+			status = STATUS_EINVALIDPARAMS;
 			break;
 	}
+
+	return status; 
 }
 
 // Flag (Processor Status) Instructions
@@ -664,7 +666,7 @@ status_t store(cpu_t* cpu)
             bus_write_byte(cpu->effective_address.addr, *reg);
 
 			// Print opcode information
-			char instr_name[8] = {};
+			char instr_name[8] = {0};
 			sprintf(instr_name, "ST%s", (target_register == CPU_REGISTER_Y) ? "Y" : (target_register == CPU_REGISTER_A) ? "A" : "X");
 			cpu_print_instruction(cpu->effective_address.addr, *reg, instr_name, addr_mode);
 
@@ -753,7 +755,7 @@ status_t load(cpu_t* cpu)
 			}
 			
 			// Print opcode information
-			char instr_name[8] = {};
+			char instr_name[8] = {0};
 			sprintf(instr_name, "LD%s", (target_register == CPU_REGISTER_Y) ? "Y" : (target_register == CPU_REGISTER_A) ? "A" : "X");
 			cpu_print_instruction(cpu->effective_address.addr, loaded_byte, instr_name, addr_mode);
 
