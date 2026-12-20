@@ -24,6 +24,9 @@ Not implemented yet:
 - Full 6502 opcode coverage
 - Interrupt handling/timing accuracy beyond current scaffold
 - Frontend/rendering/audio output
+- Proper logging mechanism
+- Unit Test Support
+- SDL integration Plan
 
 ## Requirements
 
