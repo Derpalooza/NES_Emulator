@@ -6,6 +6,7 @@
 #include "memory.h"
 #include "status.h"
 #include "cartridge.h"
+#include "logger.h"
 
 status_t initialize_hardware()
 {

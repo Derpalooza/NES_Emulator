@@ -6,6 +6,7 @@
 
 #include "bus.h"
 #include "mapper.h"
+#include "logger.h"
 
 status_t cartridge_init(const char* rom_file_path)
 {
@@ -18,7 +19,7 @@ status_t cartridge_init(const char* rom_file_path)
 
     if (rom_file_path == NULL)
     {
-        printf("Invalid parameters/file path\n");
+        NES_LOG(NES_ERROR, "Invalid parameters/file path");
         status = STATUS_EINVALIDPARAMS;
     }
 
@@ -26,7 +27,7 @@ status_t cartridge_init(const char* rom_file_path)
     {
         file = fopen(rom_file_path, "rb");
         if (file == NULL) {
-            printf("Error: Unable to open %s\n", rom_file_path);
+            NES_LOG(NES_ERROR, "Unable to open %s", rom_file_path);
             status = STATUS_EFILEERROR;
         }
     }
@@ -37,7 +38,7 @@ status_t cartridge_init(const char* rom_file_path)
         bytes_read = fread(&header, 1, sizeof(INES_Header_t), file);
         if (bytes_read != sizeof(INES_Header_t))
         {
-            printf("Error: Read %d of bytes from %s ROM header instead of %d\n", bytes_read, rom_file_path, sizeof(INES_Header_t));
+            NES_LOG(NES_ERROR, "Read %d of bytes from %s ROM header instead of %d", bytes_read, rom_file_path, sizeof(INES_Header_t));
             status = STATUS_EFILEERROR;
         }
     }
@@ -46,21 +47,21 @@ status_t cartridge_init(const char* rom_file_path)
     {
         if (INES_MAGIC_NUMBER != header.magic_number)
         {
-            printf("Error: %s is not a valid iNES ROM\n", rom_file_path);
+            NES_LOG(NES_ERROR, "%s is not a valid iNES ROM", rom_file_path);
             status = STATUS_EFILEERROR;
         }
     }
 
     if (status == STATUS_SUCCESS)
     {
-        printf("Magic number = 0x%x\n", header.magic_number);
-        printf("PRG ROM size = %d\n", header.prg_rom_size);
-        printf("CHR ROM size = %d\n", header.chr_rom_size);
+        NES_LOG(NES_DEBUG, "Magic number = 0x%x", header.magic_number);
+        NES_LOG(NES_DEBUG, "PRG ROM size = %d", header.prg_rom_size);
+        NES_LOG(NES_DEBUG,"CHR ROM size = %d", header.chr_rom_size);
 
         // Eventually, we'll use this as an index to locate the proper mapper function. For now, this does nothing
         // since we're defaulting to mapper 0 anyway
         mapper_number = (header.ctrl2 & 0xF0) | ((header.ctrl1 >> 4) & 0xF);
-        printf("Mapper number = %d\n", mapper_number);
+        NES_LOG(NES_DEBUG, "Mapper number = %d", mapper_number);
     }
 
     if (status == STATUS_SUCCESS)
@@ -73,7 +74,7 @@ status_t cartridge_init(const char* rom_file_path)
             mapper_table->mapper_read == NULL ||
             mapper_table->mapper_write == NULL)
         {
-            printf("Error: Unsupported mapper %d\n", mapper_number);
+            NES_LOG(NES_ERROR, "Unsupported mapper %d", mapper_number);
             status = STATUS_EINVALIDPARAMS;
         }
         else
@@ -81,7 +82,7 @@ status_t cartridge_init(const char* rom_file_path)
             status = mapper_table->mapper_load(file, &header);
             if (status != STATUS_SUCCESS)
             {
-                printf("Error: nrom_load failed with rc = %d\n", status);
+                NES_LOG(NES_ERROR, "nrom_load failed with rc = %d", status);
             }
         }
     }
@@ -97,7 +98,7 @@ status_t cartridge_init(const char* rom_file_path)
         status = bus_register_device(BUS_DEVICE_PRG_ROM, &mapper_events);
         if (status != STATUS_SUCCESS)
         {
-            printf("Error: bus_register_device failed with rc = %d\n", status);
+            NES_LOG(NES_ERROR, "bus_register_device failed with rc = %d", status);
         }
     }
 
