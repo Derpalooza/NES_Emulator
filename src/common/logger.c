@@ -21,6 +21,8 @@ static const char* s_level_name(nes_log_level_t level)
 {
     switch (level)
     {
+    case NES_NONE:
+        return "NONE";
     case NES_ERROR:
         return "ERROR";
     case NES_WARN:
@@ -52,12 +54,19 @@ static const char* s_basename(const char* path)
 
 void nes_log(nes_log_level_t level, const char* file, int line, const char* format, ...)
 {
-    if (level > s_log_level)
+    if ((level <= NES_NONE) || (level > s_log_level))
     {
         return;
     }
 
-    fprintf(stderr, "[%s] %s:%d\t", s_level_name(level), s_basename(file), line);
+    // Pad the level tag and location to fixed widths so every message starts
+    // in the same column. A location longer than 32 characters pushes the
+    // message right rather than being truncated.
+    char level_tag[16];
+    char location[64];
+    snprintf(level_tag, sizeof(level_tag), "[%s]", s_level_name(level));
+    snprintf(location, sizeof(location), "%s:%d", s_basename(file), line);
+    fprintf(stderr, "%-7s %-32s ", level_tag, location);
 
     va_list args;
     va_start(args, format);

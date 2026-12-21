@@ -5,6 +5,7 @@
 
 #include "nes_memory_map.h"
 #include "bus.h"
+#include "logger.h"
 
 // For RAM, mirroring can be implemented by taking the lower 11 bits of the address
 #define MIRROR_ADDRESS(addr)    ((uint16_t)((addr) & 0x7FF))
@@ -23,7 +24,7 @@ status_t memory_init(void)
     status_t status = bus_register_device(BUS_DEVICE_RAM, &s_ram_events);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_register_device failed with status = %d", status);
+        NES_LOG(NES_ERROR, "bus_register_device failed with status = %d", status);
         return status;
     }
 

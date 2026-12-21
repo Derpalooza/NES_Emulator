@@ -3,6 +3,8 @@
 #include <stdio.h>
 #include <string.h>
 
+#include "logger.h"
+
 #define RAM_SIZE            0x800
 #define NUM_PPU_REGISTERS   8
 #define NUM_APU_REGISTERS   0x20
@@ -110,7 +112,7 @@ status_t bus_read_byte(uint16_t addr, uint8_t* data)
         }
         else
         {
-            printf("Error: on_read() callback is null for device %d\n", route.device);
+            NES_LOG(NES_ERROR, "on_read() callback is null for device %d", route.device);
             status = STATUS_EINVALIDPARAMS;
         }
     }
@@ -134,7 +136,7 @@ status_t bus_write_byte(uint16_t addr, uint8_t data)
     }
     else
     {
-        printf("Error: on_write() callback is null for device %d\n", route.device);
+        NES_LOG(NES_ERROR, "on_write() callback is null for device %d", route.device);
         status = STATUS_EINVALIDPARAMS;
     }
 
@@ -145,7 +147,7 @@ status_t bus_register_device(bus_device_t device_type, const bus_events_t *callb
 {
     if ((device_type >= NUM_BUS_DEVICES) || (callbacks == NULL))
     {
-        printf("Invalid arguments provided\n");
+        NES_LOG(NES_ERROR, "Invalid arguments provided");
         return STATUS_EINVALIDPARAMS;
     }
 
@@ -167,7 +169,7 @@ status_t bus_execute_clock_cycle()
             status_t status_temp = g_device_events[i].on_clock_cycle();
             if (status_temp != STATUS_SUCCESS)
             {
-                printf("Error: on_clock_cycle() failed for device %d with error %d\n", i, status_temp);
+                NES_LOG(NES_ERROR, "on_clock_cycle() failed for device %d with error %d", i, status_temp);
                 status = STATUS_EFAILURE;
             }
         }

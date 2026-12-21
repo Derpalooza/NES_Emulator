@@ -47,8 +47,10 @@ cmake --build build
 
 To run the emulator:
 ```powershell
-.\build\nes.exe path\to\rom.nes
+.\build\nes.exe [-v <0-4>] path\to\rom.nes
 ```
+
+`-v` sets the log verbosity: `0` = no logs, `1` = errors, `2` = warnings, `3` = info, `4` = debug (default `4`).
 
 ## ROM Support / Limitations
 

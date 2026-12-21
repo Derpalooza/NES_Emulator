@@ -1,4 +1,5 @@
 #include "cpu_internal.h"
+#include "logger.h"
 
 #include <stdio.h>
 #include <stdint.h>
@@ -33,7 +34,7 @@ status_t cpu_set_register(cpu_t* cpu, cpu_register_t reg, uint8_t src)
 {
     if (reg >= NUM_CPU_REGISTERS)
     {
-        printf("Invalid register %d\n", reg);
+        NES_LOG(NES_ERROR, "Invalid register %d", reg);
         return STATUS_EINVALIDPARAMS;
     }
 
@@ -58,6 +59,9 @@ status_t cpu_set_register(cpu_t* cpu, cpu_register_t reg, uint8_t src)
         case CPU_REGISTER_SP:
             cpu->SP = src;
             break;
+        default:
+            NES_LOG(NES_ERROR, "Invalid register type %d", reg);
+            return STATUS_EINVALIDPARAMS;
 	}
 
     return STATUS_SUCCESS;
@@ -88,6 +92,9 @@ cpu_addr_mode_t cpu_get_opcode_addressing_mode(uint8_t opcode)
         case 0x5: return CPU_ADDR_MODE_ZERO_PAGE_IDX;
         case 0x6: return CPU_ADDR_MODE_ABSOLUTE_Y;
         case 0x7: return CPU_ADDR_MODE_ABSOLUTE_X;
+        default:
+            NES_LOG(NES_ERROR, "Unrecognized addressing mode 0x%x", addr_mode);
+            return NUM_CPU_ADDR_MODES;
     }
 }
 
@@ -109,7 +116,7 @@ status_t cpu_get_opcode_register(uint8_t opcode, cpu_register_t* reg)
             *reg = CPU_REGISTER_X;
             break;
         default:
-            printf("Invalid register %d for opcode 0x%x", target_register);
+            NES_LOG(NES_ERROR, "Invalid register %d for opcode 0x%x", target_register, opcode);
             return STATUS_EINVALIDPARAMS;
     }
 
@@ -179,16 +186,16 @@ void cpu_print_instruction(uint16_t effective_addr, uint8_t operand, char* instr
             break;
         }
         default:
-            printf("Invalid addressing mode %d\n", addr_mode);
+            NES_LOG(NES_ERROR, "Invalid addressing mode %d", addr_mode);
             break;
     }
 
     if (addr_mode == CPU_ADDR_MODE_IMPLIED)
     {
-        printf("%s: %s\n", addressing_mode, instr_name);
+        NES_LOG(NES_INFO, "%s: %s", addressing_mode, instr_name);
     }
     else
     {
-        printf("%s: %s 0x%x 0x%x\n", addressing_mode, instr_name, effective_addr, operand);
+        NES_LOG(NES_INFO, "%s: %s 0x%x 0x%x", addressing_mode, instr_name, effective_addr, operand);
     }
 }

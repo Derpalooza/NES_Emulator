@@ -38,7 +38,7 @@ status_t cartridge_init(const char* rom_file_path)
         bytes_read = fread(&header, 1, sizeof(INES_Header_t), file);
         if (bytes_read != sizeof(INES_Header_t))
         {
-            NES_LOG(NES_ERROR, "Read %d of bytes from %s ROM header instead of %d", bytes_read, rom_file_path, sizeof(INES_Header_t));
+            NES_LOG(NES_ERROR, "Read %u of bytes from %s ROM header instead of %u", (uint32_t)bytes_read, rom_file_path, (uint32_t)sizeof(INES_Header_t));
             status = STATUS_EFILEERROR;
         }
     }

@@ -1,20 +1,18 @@
 #ifndef NES_LOGGER_H
 #define NES_LOGGER_H
 
-// Simple logging facility for the emulator.
+// Simple logger for the emulator.
 //
-// Usage:
-//   NES_LOG(NES_INFO, "PC = 0x%04x", pc);
-//
-// Output:
-//   [DEBUG] [logger_example.c]:42		PC = 0x1234
+// Logging is important for tracing emulator behavior, but we need a way to control
+// and suppress them for mission-mode runs, as logging will inflate cycle times otherwise.
 
 #include <stdarg.h>
 #include <stdio.h>
 
 typedef enum
 {
-    NES_ERROR = 0,
+    NES_NONE = 0, // Suppress all log output
+    NES_ERROR,
     NES_WARN,
     NES_INFO,
     NES_DEBUG,

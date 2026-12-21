@@ -7,6 +7,8 @@
 #include "bus.h"
 #include "cpu_internal.h"
 
+#include "logger.h"
+
 status_t get_operand_implied(cpu_t* cpu)
 {
     status_t status = STATUS_INPROGRESS;
@@ -61,7 +63,7 @@ status_t get_operand_absolute(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			cpu->effective_address.bytes.low_byte = operand_byte;
@@ -73,7 +75,7 @@ status_t get_operand_absolute(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			cpu->effective_address.bytes.high_byte = operand_byte;
@@ -81,7 +83,7 @@ status_t get_operand_absolute(cpu_t* cpu)
 			status = STATUS_SUCCESS;
 			break;
 		default:
-			printf("Exceeded number of cycles (%d cycles) for this addressing mode\n", cpu->current_opcode_cycles);
+			NES_LOG(NES_ERROR, "Exceeded number of cycles (%d cycles) for this addressing mode", cpu->current_opcode_cycles);
 			status = STATUS_EINVALIDPARAMS;
 			break;
 	}
@@ -105,7 +107,7 @@ status_t get_operand_zero_page(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &zp_addr);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -135,7 +137,7 @@ status_t get_operand_zero_page_indexed(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &zp_addr);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -151,7 +153,7 @@ status_t get_operand_zero_page_indexed(cpu_t* cpu)
 			status = bus_read_byte(zp_addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -169,7 +171,7 @@ status_t get_operand_zero_page_indexed(cpu_t* cpu)
 			status = bus_read_byte(cpu->operand, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			status = STATUS_SUCCESS;
@@ -196,7 +198,7 @@ status_t get_operand_indirect_X(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->PC.addr, &zp_addr);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 			
@@ -211,7 +213,7 @@ status_t get_operand_indirect_X(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->operand, &operand_byte);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 			
@@ -228,7 +230,7 @@ status_t get_operand_indirect_X(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->operand, &operand_byte);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 			
@@ -243,7 +245,7 @@ status_t get_operand_indirect_X(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->operand, &operand_byte);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 			
@@ -273,7 +275,7 @@ status_t get_operand_indirect_Y(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->PC.addr, &zp_addr);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 			
@@ -288,7 +290,7 @@ status_t get_operand_indirect_Y(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->operand, &operand_byte);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 			
@@ -305,7 +307,7 @@ status_t get_operand_indirect_Y(cpu_t* cpu)
 			status_t status_mem = bus_read_byte(cpu->operand, &high_byte);
 			if (status_mem != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status_mem);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status_mem);
 				return status_mem;
 			}
 
@@ -339,7 +341,7 @@ status_t get_operand_indirect_Y(cpu_t* cpu)
 			status = bus_read_byte(cpu->effective_address.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -359,7 +361,7 @@ status_t get_operand_absolute_indexed(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 	
 	if ((addr_mode != CPU_ADDR_MODE_ABSOLUTE_Y) && (addr_mode != CPU_ADDR_MODE_ABSOLUTE_X))
 	{
-		printf("Invalid addressing mode for this function (rc = %d)\n", addr_mode);
+		NES_LOG(NES_ERROR, "Invalid addressing mode for this function (rc = %d)", addr_mode);
 		return STATUS_EINVALIDPARAMS;
 	}
 	
@@ -379,7 +381,7 @@ status_t get_operand_absolute_indexed(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			status = bus_read_byte(cpu->PC.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			cpu->effective_address.bytes.low_byte = operand_byte;
@@ -393,7 +395,7 @@ status_t get_operand_absolute_indexed(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			status = bus_read_byte(cpu->PC.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			cpu->PC.addr++;
@@ -427,7 +429,7 @@ status_t get_operand_absolute_indexed(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			status = bus_read_byte(cpu->effective_address.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -436,7 +438,7 @@ status_t get_operand_absolute_indexed(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			break;
 		}
 		default:
-			printf("Exceeded number of cycles (%d cycles) for this addressing mode\n", cpu->current_opcode_cycles);
+			NES_LOG(NES_ERROR, "Exceeded number of cycles (%d cycles) for this addressing mode", cpu->current_opcode_cycles);
 			status = STATUS_EINVALIDPARAMS;
 			break;
 	}
@@ -475,7 +477,7 @@ status_t get_operand(cpu_t* cpu, cpu_addr_mode_t addr_mode)
 			status = get_operand_absolute_indexed(cpu, CPU_ADDR_MODE_ABSOLUTE_X);
 			break;
 		default:
-			printf("Addressing mode 0x%x not implemented yet\n", addr_mode);
+			NES_LOG(NES_ERROR, "Addressing mode 0x%x not implemented yet", addr_mode);
 			status = STATUS_EINVALIDPARAMS;
 			break;
 	}
@@ -493,7 +495,7 @@ status_t proc_flag_set_clear(cpu_t* cpu)
         case CPU_STATE_FETCH:
 			if (status != STATUS_INPROGRESS)
             {
-                printf("get_operand_implied failed with %d\n", status);
+                NES_LOG(NES_ERROR, "get_operand_implied failed with %d", status);
             }
             else
             {
@@ -533,14 +535,14 @@ status_t proc_flag_set_clear(cpu_t* cpu)
 					cpu_print_instruction(cpu->PC.addr, cpu->operand, "SED", CPU_ADDR_MODE_IMPLIED);
                     break;
                 default:
-					printf("Opcode 0x%x is invalid for proc_flag_set_clear\n", cpu->current_opcode);
+					NES_LOG(NES_ERROR, "Opcode 0x%x is invalid for proc_flag_set_clear", cpu->current_opcode);
 					status = STATUS_EINVALIDPARAMS;
 					break;
             }
             cpu->state = CPU_STATE_FETCH;
             break;
         default:
-            printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+            NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
     }
 
@@ -556,7 +558,7 @@ status_t jmp_absolute(cpu_t* cpu)
         case CPU_STATE_FETCH:
             if (status != STATUS_INPROGRESS)
             {
-                printf("get_operand_absolute failed with %d\n", status);
+                NES_LOG(NES_ERROR, "get_operand_absolute failed with %d", status);
             }
             else
             {
@@ -576,11 +578,11 @@ status_t jmp_absolute(cpu_t* cpu)
                     status = STATUS_SUCCESS;
                     break;
                 default:
-                    printf("get_operand_absolute failed with error %d\n", status);
+                    NES_LOG(NES_ERROR, "get_operand_absolute failed with error %d", status);
             }
             break;
         default:
-            printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+            NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
     }
 
@@ -596,7 +598,7 @@ status_t store(cpu_t* cpu)
 	status = cpu_get_opcode_register(cpu->current_opcode, &target_register);
 	if (status != STATUS_SUCCESS)
 	{
-		printf("cpu_get_opcode_register failed (status = %d)", status);
+		NES_LOG(NES_ERROR, "cpu_get_opcode_register failed (status = %d)", status);
 		return status;
 	}
 	
@@ -613,7 +615,7 @@ status_t store(cpu_t* cpu)
 			reg = &cpu->X;
 			break;
 		default:
-			printf("Invalid register value\n");
+			NES_LOG(NES_ERROR, "Invalid register value");
 			return STATUS_EINVALIDPARAMS;
 	}
 
@@ -625,7 +627,7 @@ status_t store(cpu_t* cpu)
             status = get_operand(cpu, addr_mode);
             if (status != STATUS_INPROGRESS)
             {
-                printf("get_operand failed with %d\n", status);
+                NES_LOG(NES_ERROR, "get_operand failed with %d", status);
             }
             else
             {
@@ -659,7 +661,7 @@ status_t store(cpu_t* cpu)
                     status = STATUS_SUCCESS;
                     break;
                 default:
-                    printf("get_operand failed with error %d\n", status);
+                    NES_LOG(NES_ERROR, "get_operand failed with error %d", status);
             }
             break;
         case CPU_STATE_EXECUTE:
@@ -673,7 +675,7 @@ status_t store(cpu_t* cpu)
             cpu->state = CPU_STATE_FETCH;
             break;
         default:
-            printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+            NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
     }
 
@@ -688,7 +690,7 @@ status_t load(cpu_t* cpu)
 	status = cpu_get_opcode_register(cpu->current_opcode, &target_register);
 	if (status != STATUS_SUCCESS)
 	{
-		printf("cpu_get_opcode_register failed (status = %d)", status);
+		NES_LOG(NES_ERROR, "cpu_get_opcode_register failed (status = %d)", status);
 		return status;
 	}
 
@@ -716,7 +718,7 @@ status_t load(cpu_t* cpu)
 					cpu->state = CPU_STATE_EXECUTE;
 					break;
 				default:
-					printf("get_operand failed with %d\n", addr_result);
+					NES_LOG(NES_ERROR, "get_operand failed with %d", addr_result);
 					status = addr_result;
 			}
             break;
@@ -732,7 +734,7 @@ status_t load(cpu_t* cpu)
 					cpu->state = CPU_STATE_EXECUTE;
 					break;
 				default:
-					printf("get_operand failed with %d\n", addr_result);
+					NES_LOG(NES_ERROR, "get_operand failed with %d", addr_result);
 					status = addr_result;
 			}
 			break;
@@ -743,14 +745,14 @@ status_t load(cpu_t* cpu)
 			status = bus_read_byte(cpu->effective_address.addr, &loaded_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 
 			status = cpu_set_register(cpu, target_register, loaded_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("cpu_set_register failed with error %d", status);
+				NES_LOG(NES_ERROR, "cpu_set_register failed with error %d", status);
 				return status;
 			}
 			
@@ -765,7 +767,7 @@ status_t load(cpu_t* cpu)
 		}
         default:
 		{
-            printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+            NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
 		}
     }
@@ -837,13 +839,13 @@ status_t transfer_register(cpu_t* cpu)
 					cpu_print_instruction(0, cpu->operand, "DEY", CPU_ADDR_MODE_IMPLIED);
 					break;
 				default:
-					printf("Opcode 0x%02x is invalid for transfer_register\n", cpu->current_opcode);
+					NES_LOG(NES_ERROR, "Opcode 0x%02x is invalid for transfer_register", cpu->current_opcode);
 					return STATUS_EINVALIDPARAMS;
 			}
 			cpu->state = CPU_STATE_FETCH;
             break;
         default:
-            printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+            NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
     }
 
@@ -874,7 +876,7 @@ status_t jump_to_subroutine(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &low_addr_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			cpu->effective_address.bytes.low_byte = low_addr_byte;
@@ -892,7 +894,7 @@ status_t jump_to_subroutine(cpu_t* cpu)
 			status = bus_write_byte(cpu->SP, cpu->PC.bytes.high_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_write_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_write_byte failed with error %d", status);
 				return status;
 			}
 			cpu->SP--;
@@ -904,7 +906,7 @@ status_t jump_to_subroutine(cpu_t* cpu)
 			status = bus_write_byte(cpu->SP, cpu->PC.bytes.low_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_write_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_write_byte failed with error %d", status);
 				return status;
 			}
 			cpu->SP--;
@@ -917,7 +919,7 @@ status_t jump_to_subroutine(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &high_addr_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_write_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_write_byte failed with error %d", status);
 				return status;
 			}
 			cpu->effective_address.bytes.high_byte = high_addr_byte;
@@ -954,7 +956,7 @@ status_t return_from_subroutine(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &low_addr_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			break;
@@ -971,7 +973,7 @@ status_t return_from_subroutine(cpu_t* cpu)
 			status = bus_read_byte(cpu->SP, &PC_low_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -986,7 +988,7 @@ status_t return_from_subroutine(cpu_t* cpu)
 			status = bus_read_byte(cpu->SP, &PC_high_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			
@@ -1022,7 +1024,7 @@ status_t get_operand_relative(cpu_t* cpu)
 			status = bus_read_byte(cpu->PC.addr, &operand_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with error %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with error %d", status);
 				return status;
 			}
 			cpu->operand = operand_byte;
@@ -1063,7 +1065,7 @@ status_t get_operand_relative(cpu_t* cpu)
 			status = STATUS_SUCCESS;
 			break;
 		default:
-			printf("Exceeded number of cycles (%d cycles) for this addressing mode\n", cpu->current_opcode_cycles);
+			NES_LOG(NES_ERROR, "Exceeded number of cycles (%d cycles) for this addressing mode", cpu->current_opcode_cycles);
 			status = STATUS_EINVALIDPARAMS;
 			break;
 	}
@@ -1151,7 +1153,7 @@ status_t branch(cpu_t* cpu)
 						}
 						break;
                     default:
-                        printf("Opcode 0x%x is invalid for branch", cpu->current_opcode);
+                        NES_LOG(NES_ERROR, "Opcode 0x%x is invalid for branch", cpu->current_opcode);
                         status = STATUS_EINVALIDPARAMS;
 				}
 
@@ -1172,7 +1174,7 @@ status_t branch(cpu_t* cpu)
 			status = STATUS_SUCCESS;
 			break;
 		default:
-            printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+            NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
 	}
 
@@ -1205,7 +1207,7 @@ status_t branch(cpu_t* cpu)
 				cpu_print_instruction(cpu->PC.addr, cpu->operand, "BEQ", CPU_ADDR_MODE_RELATIVE);
 				break;
             default:
-                printf("Opcode 0x%x is invalid for branch", cpu->current_opcode);
+                NES_LOG(NES_ERROR, "Opcode 0x%x is invalid for branch", cpu->current_opcode);
                 status = STATUS_EINVALIDPARAMS;
 		}
 	}
@@ -1231,7 +1233,7 @@ status_t increment(cpu_t* cpu)
 			}
 			else
 			{
-				printf("Invalid get_operand result (rc = %d)\n", operand_status);
+				NES_LOG(NES_ERROR, "Invalid get_operand result (rc = %d)", operand_status);
 				status = operand_status;
 			}
 			break;
@@ -1249,7 +1251,7 @@ status_t increment(cpu_t* cpu)
 			} 
 			else
 			{
-				printf("Invalid get_operand result (rc = %d)\n", operand_status);
+				NES_LOG(NES_ERROR, "Invalid get_operand result (rc = %d)", operand_status);
 				status = operand_status;
 			}
             break;
@@ -1261,7 +1263,7 @@ status_t increment(cpu_t* cpu)
 			status_t operand_status = bus_read_byte(cpu->effective_address.addr, &value);
 			if (operand_status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with status %d\n", operand_status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with status %d", operand_status);
 				status = operand_status;
 				break;
 			}
@@ -1277,7 +1279,7 @@ status_t increment(cpu_t* cpu)
 			status_t operand_status = bus_write_byte(cpu->effective_address.addr, cpu->operand);
 			if (operand_status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with status %d\n", operand_status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with status %d", operand_status);
 				status = operand_status;
 				break;
 			}
@@ -1292,7 +1294,7 @@ status_t increment(cpu_t* cpu)
 			status_t operand_status = bus_write_byte(cpu->effective_address.addr, cpu->operand);
 			if (operand_status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with status %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with status %d", status);
 				status = operand_status;
 				break;
 			}
@@ -1304,7 +1306,7 @@ status_t increment(cpu_t* cpu)
 		}
 		default:
 		{
-			printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+			NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
 			break;
 		}
@@ -1331,7 +1333,7 @@ status_t test_bits(cpu_t* cpu)
 			}
 			else
 			{
-				printf("Invalid get_operand result (rc = %d)\n", operand_status);
+				NES_LOG(NES_ERROR, "Invalid get_operand result (rc = %d)", operand_status);
 				status = operand_status;
 			}
 			break;
@@ -1349,7 +1351,7 @@ status_t test_bits(cpu_t* cpu)
 			} 
 			else
 			{
-				printf("Invalid get_operand result (rc = %d)\n", operand_status);
+				NES_LOG(NES_ERROR, "Invalid get_operand result (rc = %d)", operand_status);
 				status = operand_status;
 			}
             break;
@@ -1360,7 +1362,7 @@ status_t test_bits(cpu_t* cpu)
 			status = bus_read_byte(cpu->effective_address.addr, &memory_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with status %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with status %d", status);
 				break;
 			}
 			
@@ -1387,7 +1389,7 @@ status_t test_bits(cpu_t* cpu)
 		}
 		default:
 		{
-			printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+			NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
 			break;
 		}
@@ -1414,7 +1416,7 @@ status_t or_accumulator(cpu_t* cpu)
 			}
 			else
 			{
-				printf("Invalid get_operand result (rc = %d)\n", operand_status);
+				NES_LOG(NES_ERROR, "Invalid get_operand result (rc = %d)", operand_status);
 				status = operand_status;
 			}
 			break;
@@ -1432,7 +1434,7 @@ status_t or_accumulator(cpu_t* cpu)
 			} 
 			else
 			{
-				printf("Invalid get_operand result (rc = %d)\n", operand_status);
+				NES_LOG(NES_ERROR, "Invalid get_operand result (rc = %d)", operand_status);
 				status = operand_status;
 			}
             break;
@@ -1443,7 +1445,7 @@ status_t or_accumulator(cpu_t* cpu)
 			status = bus_read_byte(cpu->effective_address.addr, &memory_byte);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("bus_read_byte failed with status %d\n", status);
+				NES_LOG(NES_ERROR, "bus_read_byte failed with status %d", status);
 				break;
 			}
 			
@@ -1451,7 +1453,7 @@ status_t or_accumulator(cpu_t* cpu)
 			status = cpu_set_register(cpu, CPU_REGISTER_A, accumulator);
 			if (status != STATUS_SUCCESS)
 			{
-				printf("cpu_set_register failed with status %d\n", status);
+				NES_LOG(NES_ERROR, "cpu_set_register failed with status %d", status);
 				break;
 			}
 			
@@ -1462,7 +1464,7 @@ status_t or_accumulator(cpu_t* cpu)
 		}
 		default:
 		{
-			printf("CPU state %d is invalid for opcode 0x%02x\n", cpu->state, cpu->current_opcode);
+			NES_LOG(NES_ERROR, "CPU state %d is invalid for opcode 0x%02x", cpu->state, cpu->current_opcode);
             status = STATUS_EINVALIDPARAMS;
 			break;
 		}

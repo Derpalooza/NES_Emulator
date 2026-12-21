@@ -6,6 +6,7 @@
 
 #include "opcode.h"
 #include "bus.h"
+#include "logger.h"
 
 // TODO: The ROM start address will be read directly from the reset vector for now. But this needs to change
 //       once interrupts are properly implemented
@@ -36,28 +37,28 @@ status_t cpu_init()
     status = bus_read_byte(CPU_RESET_VECTOR, &start_addr_lower);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_read_byte failed with status = %d\n", status);
+        NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
         return status;
     }
 
     status = bus_read_byte(CPU_RESET_VECTOR+1, &start_addr_upper);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_read_byte failed with status = %d\n", status);
+        NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
         return status;
     }
 
     status = bus_register_device(BUS_DEVICE_CPU, &g_cpu_events);
     if (status != STATUS_SUCCESS)
     {
-        printf("bus_register_device failed with status = %d\n", status);
+        NES_LOG(NES_ERROR, "bus_register_device failed with status = %d", status);
         return status;
     }
 
     g_cpu.PC.bytes.high_byte = start_addr_upper;
     g_cpu.PC.bytes.low_byte = start_addr_lower;
 
-    printf("Reset address == 0x%x\n", g_cpu.PC);
+    NES_LOG(NES_DEBUG, "Reset address == 0x%x", g_cpu.PC.addr);
 
     g_cpu.SP = STACK_POINTER_RESET;
 
@@ -86,19 +87,20 @@ static status_t cpu_execute_cycle()
         status = bus_read_byte(g_cpu.PC.addr, &g_cpu.current_opcode);
         if (status != STATUS_SUCCESS)
         {
-            printf("bus_read_byte failed with status = %d\n", status);
+            NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
             return status;
         }
 
         g_cpu.current_opcode_cycles = 0;
     }
 
-    printf("PC = 0x%04x, opcode = 0x%02x, status = 0x%02x, X = 0x%02x, Y = 0x%02x, A = 0x%02x, stack = 0x%02x, state = %d\n", g_cpu.PC, g_cpu.current_opcode, g_cpu.P, g_cpu.X, g_cpu.Y, g_cpu.A, g_cpu.SP, g_cpu.state);
+    NES_LOG(NES_DEBUG, "PC = 0x%04x, opcode = 0x%02x, status = 0x%02x, X = 0x%02x, Y = 0x%02x, A = 0x%02x, stack = 0x%02x, state = %d",
+        g_cpu.PC.addr, g_cpu.current_opcode, g_cpu.P, g_cpu.X, g_cpu.Y, g_cpu.A, g_cpu.SP, g_cpu.state);
 
     opcode_t opcode_fn = get_opcode_jump_table(g_cpu.current_opcode);
     if (opcode_fn == NULL)
     {
-        printf("Invalid opcode 0x%02x\n", g_cpu.current_opcode);
+        NES_LOG(NES_ERROR, "Invalid opcode 0x%02x", g_cpu.current_opcode);
         return STATUS_EINVALIDPARAMS;
     }
     else
@@ -106,7 +108,7 @@ static status_t cpu_execute_cycle()
         status = opcode_fn(&g_cpu);
         if (status != STATUS_SUCCESS)
         {
-            printf("Running opcode failed with status = %d\n", status);
+            NES_LOG(NES_ERROR, "Running opcode failed with status = %d", status);
             return status;
         }
     }
@@ -117,7 +119,7 @@ static status_t cpu_execute_cycle()
 
     if (g_cpu.state == CPU_STATE_FETCH)
     {
-        printf("Took %d cycles\n\n", g_cpu.current_opcode_cycles);
+        NES_LOG(NES_DEBUG, "Took %d cycles", g_cpu.current_opcode_cycles);
     }
     return 0;
 }

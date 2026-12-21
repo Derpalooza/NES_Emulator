@@ -3,6 +3,7 @@
 #include <stdlib.h>
 #include <stdint.h>
 #include "nes_memory_map.h"
+#include "logger.h"
 
 static uint8_t* s_PRG_Bank = NULL;
 static uint8_t s_num_PRG_Banks = 0;
@@ -14,7 +15,7 @@ status_t nrom_load(FILE* rom, INES_Header_t* header)
     // The number of PRG-ROM banks must be 1 or 2 to be valid for NROM 
     if ((header->prg_rom_size == 0) || (header->prg_rom_size > 2))
     {
-        printf("Error: Invalid number of PRG-ROM banks (%d banks)", header->prg_rom_size);
+        NES_LOG(NES_ERROR, "Invalid number of PRG-ROM banks (%d banks)", header->prg_rom_size);
         status = STATUS_EINVALIDPARAMS;
     }
 
@@ -26,7 +27,7 @@ status_t nrom_load(FILE* rom, INES_Header_t* header)
 
         if (s_PRG_Bank == NULL)
         {
-            printf("Error: failed to allocate s_PRG_Bank\n");
+            NES_LOG(NES_ERROR, "Failed to allocate s_PRG_Bank");
             status = STATUS_EFAILURE;
         }
     }
@@ -38,7 +39,7 @@ status_t nrom_load(FILE* rom, INES_Header_t* header)
         size_t bytes_read = fread(s_PRG_Bank, 1, prg_rom_size, rom);
         if (bytes_read != prg_rom_size)
         {
-            printf("Error: Read %d of bytes instead of %d\n", bytes_read, prg_rom_size);
+            NES_LOG(NES_ERROR, "Read %u of bytes instead of %u", (uint32_t)bytes_read, (uint32_t)prg_rom_size);
             status = STATUS_EFILEERROR;
             free(s_PRG_Bank);
         }
@@ -54,7 +55,7 @@ status_t nrom_read(uint16_t addr, uint8_t *data)
     if (data == NULL)
     {
         status = STATUS_EINVALIDPARAMS;
-        printf("Error: data pointer for nrom_read is null\n");
+        NES_LOG(NES_ERROR, "Invalid data pointer");
     }
     else
     {
