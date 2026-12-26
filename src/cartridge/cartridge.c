@@ -4,9 +4,10 @@
 #include <stdint.h>
 #include <stdlib.h>
 
-#include "bus.h"
 #include "mapper.h"
 #include "logger.h"
+
+static mapper_api_t* s_mapper_table = NULL;
 
 status_t cartridge_init(const char* rom_file_path)
 {
@@ -15,7 +16,8 @@ status_t cartridge_init(const char* rom_file_path)
     FILE *file = NULL;
     size_t bytes_read = 0;
     uint8_t mapper_number = 0;
-    mapper_api_t* mapper_table = NULL;
+
+    s_mapper_table = NULL;
 
     if (rom_file_path == NULL)
     {
@@ -66,46 +68,70 @@ status_t cartridge_init(const char* rom_file_path)
 
     if (status == STATUS_SUCCESS)
     {
-        mapper_table = mapper_api_get(mapper_number);
+        mapper_api_t* mapper_api = mapper_api_get(mapper_number);
 
         if (mapper_number >= NUM_MAPPERS ||
-            mapper_table == NULL ||
-            mapper_table->mapper_load == NULL ||
-            mapper_table->mapper_read == NULL ||
-            mapper_table->mapper_write == NULL)
+            mapper_api == NULL ||
+            mapper_api->mapper_load == NULL ||
+            mapper_api->mapper_read == NULL ||
+            mapper_api->mapper_write == NULL)
         {
             NES_LOG(NES_ERROR, "Unsupported mapper %d", mapper_number);
             status = STATUS_EINVALIDPARAMS;
         }
         else
         {
-            status = mapper_table->mapper_load(file, &header);
+            status = mapper_api->mapper_load(file, &header);
             if (status != STATUS_SUCCESS)
             {
                 NES_LOG(NES_ERROR, "nrom_load failed with rc = %d", status);
             }
+            else
+            { 
+                s_mapper_table = mapper_api;
+            }
         }
     }
-
-    if (status == STATUS_SUCCESS)
-    {
-        bus_events_t mapper_events = {
-            .on_clock_cycle = NULL,
-            .on_read = mapper_table->mapper_read,
-            .on_write = mapper_table->mapper_write
-        };
-
-        status = bus_register_device(BUS_DEVICE_PRG_ROM, &mapper_events);
-        if (status != STATUS_SUCCESS)
-        {
-            NES_LOG(NES_ERROR, "bus_register_device failed with rc = %d", status);
-        }
-    }
-
     
     if (file != NULL)
     {
         fclose(file);
+    }
+
+    return status;
+}
+
+status_t cartridge_read(uint16_t addr, uint8_t *data)
+{
+    status_t status = STATUS_SUCCESS;
+
+    if (data == NULL)
+    {
+        NES_LOG(NES_ERROR, "Data pointer is null");
+        status = STATUS_EINVALIDPARAMS;
+    }
+    else if (s_mapper_table == NULL || s_mapper_table->mapper_read == NULL)
+    {
+        NES_LOG(NES_ERROR, "Mapper not properly initialized");
+        status = STATUS_EINVALIDPARAMS;
+    }
+    else
+    {
+        status = s_mapper_table->mapper_read(addr, data);
+    }
+    return status;
+}
+
+status_t cartridge_write(uint16_t addr, uint8_t data)
+{
+    status_t status = STATUS_SUCCESS;
+    if (s_mapper_table == NULL || s_mapper_table->mapper_write == NULL)
+    {
+        NES_LOG(NES_ERROR, "Mapper not properly initialized");
+        status = STATUS_EINVALIDPARAMS;
+    }
+    else {
+        status = s_mapper_table->mapper_write(addr, data);
     }
 
     return status;
