@@ -10,6 +10,40 @@
 #include "cartridge.h"
 #include "logger.h"
 
+static const bus_events_t g_bus_events[NUM_BUS_DEVICES] = {
+    [BUS_DEVICE_CPU] = {
+        .on_clock_cycle = cpu_execute_cycle,
+        .on_read = NULL,
+        .on_write = NULL,
+    },
+    [BUS_DEVICE_RAM] = {
+        .on_clock_cycle = NULL,
+        .on_read = memory_read,
+        .on_write = memory_write,
+    },
+    [BUS_DEVICE_PRG_ROM] = {
+        .on_clock_cycle = NULL,
+        .on_read = cartridge_read,
+        .on_write = cartridge_write,
+    },
+};
+
+status_t bus_registration()
+{
+    status_t status = STATUS_SUCCESS;
+
+    for (int i = 0; i < NUM_BUS_DEVICES; i++)
+    {
+        status = bus_register_device(i, &g_bus_events[i]);
+        if (status != STATUS_SUCCESS)
+        {
+            NES_LOG(NES_ERROR, "bus_register_device failed with error %d for device %d", status, i);
+            return status;
+        }
+    }
+    return status;
+}
+
 status_t initialize_hardware()
 {
     status_t status = STATUS_SUCCESS;
@@ -88,6 +122,8 @@ int main(int argc, char *argv[])
     const char* rom_file_path = NULL;
     int verbosity = 4;
 
+    cartridge_t cartridge = {0};
+
     for (int i = 1; i < argc; i++)
     {
         if (strcmp(argv[i], "-v") == 0)
@@ -125,10 +161,17 @@ int main(int argc, char *argv[])
         return -1;
     }
 
-    status = cartridge_init(rom_file_path);
+    status = cartridge_init(&cartridge, rom_file_path);
     if (status != STATUS_SUCCESS)
     {
         NES_LOG(NES_ERROR, "Failed with error %d", status);
+        return -1;
+    }
+
+    status = bus_registration();
+    if (status != STATUS_SUCCESS)
+    {
+        NES_LOG(NES_ERROR, "Bus registration failed with error %d", status);
         return -1;
     }
 

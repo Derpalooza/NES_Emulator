@@ -13,15 +13,6 @@
 #define CPU_RESET_VECTOR                   0xFFFC
 #define STACK_POINTER_RESET                0x00
 
-static status_t cpu_execute_cycle();
-
-// The CPU initiates reads and writes, but isn't sensitive to them. We only need to subscribe to the clock 
-static const bus_events_t g_cpu_events = {
-    .on_clock_cycle = cpu_execute_cycle,
-    .on_read = NULL,
-    .on_write = NULL
-};
-
 static cpu_t g_cpu = {0};
 
 status_t cpu_init()
@@ -48,13 +39,6 @@ status_t cpu_init()
         return status;
     }
 
-    status = bus_register_device(BUS_DEVICE_CPU, &g_cpu_events);
-    if (status != STATUS_SUCCESS)
-    {
-        NES_LOG(NES_ERROR, "bus_register_device failed with status = %d", status);
-        return status;
-    }
-
     g_cpu.PC.bytes.high_byte = start_addr_upper;
     g_cpu.PC.bytes.low_byte = start_addr_lower;
 
@@ -76,8 +60,7 @@ status_t cpu_init()
     return status;
 }
 
-// Advance the CPU by one cycle
-static status_t cpu_execute_cycle()
+status_t cpu_execute_cycle(void)
 {
     status_t status = STATUS_SUCCESS;
 
