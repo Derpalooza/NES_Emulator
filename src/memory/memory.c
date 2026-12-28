@@ -4,6 +4,7 @@
 #include <stdio.h>
 
 #include "nes_memory_map.h"
+#include "logger.h"
 
 // For RAM, mirroring can be implemented by taking the lower 11 bits of the address
 #define MIRROR_ADDRESS(addr)    ((uint16_t)((addr) & 0x7FF))
@@ -19,6 +20,11 @@ status_t memory_init(void)
 
 status_t memory_read(uint16_t addr, uint8_t *data)
 {
+    if (data == NULL)
+    {
+        NES_LOG(NES_ERROR, "data pointer is null");
+        return STATUS_EINVALIDPARAMS;
+    }
     if (addr > NES_RAM_MIRROR_END)
     {
         // If the address lies outside the RAM mirror range, then ignore the read
