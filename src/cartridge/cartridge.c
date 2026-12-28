@@ -9,7 +9,7 @@
 
 static mapper_api_t* s_mapper_table = NULL;
 
-status_t cartridge_init(const char* rom_file_path)
+status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path)
 {
     status_t status = STATUS_SUCCESS;
     INES_Header_t header = {0};
@@ -19,7 +19,7 @@ status_t cartridge_init(const char* rom_file_path)
 
     s_mapper_table = NULL;
 
-    if (rom_file_path == NULL)
+    if (rom_file_path == NULL || cartridge == NULL)
     {
         NES_LOG(NES_ERROR, "Invalid parameters/file path");
         status = STATUS_EINVALIDPARAMS;
@@ -60,6 +60,9 @@ status_t cartridge_init(const char* rom_file_path)
         NES_LOG(NES_DEBUG, "PRG ROM size = %d", header.prg_rom_size);
         NES_LOG(NES_DEBUG,"CHR ROM size = %d", header.chr_rom_size);
 
+        cartridge->prg_rom_banks = header.prg_rom_size;
+        cartridge->chr_rom_banks = header.chr_rom_size;
+
         // Eventually, we'll use this as an index to locate the proper mapper function. For now, this does nothing
         // since we're defaulting to mapper 0 anyway
         mapper_number = (header.ctrl2 & 0xF0) | ((header.ctrl1 >> 4) & 0xF);
@@ -88,6 +91,7 @@ status_t cartridge_init(const char* rom_file_path)
             }
             else
             { 
+                cartridge->mapper_ops = mapper_api;
                 s_mapper_table = mapper_api;
             }
         }
@@ -98,6 +102,12 @@ status_t cartridge_init(const char* rom_file_path)
         fclose(file);
     }
 
+    return status;
+}
+
+status_t cartridge_deinit(cartridge_t* cartridge)
+{
+    status_t status = STATUS_SUCCESS;
     return status;
 }
 

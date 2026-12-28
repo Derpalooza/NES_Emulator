@@ -122,6 +122,8 @@ int main(int argc, char *argv[])
     const char* rom_file_path = NULL;
     int verbosity = 4;
 
+    cartridge_t cartridge = {0};
+
     for (int i = 1; i < argc; i++)
     {
         if (strcmp(argv[i], "-v") == 0)
@@ -159,7 +161,7 @@ int main(int argc, char *argv[])
         return -1;
     }
 
-    status = cartridge_init(rom_file_path);
+    status = cartridge_init(&cartridge, rom_file_path);
     if (status != STATUS_SUCCESS)
     {
         NES_LOG(NES_ERROR, "Failed with error %d", status);
