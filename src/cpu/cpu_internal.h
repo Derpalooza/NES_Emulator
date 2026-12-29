@@ -3,6 +3,7 @@
 
 #include <stdint.h>
 
+#include "cpu.h"
 #include "status.h"
 
 // Internal CPU helper functions
@@ -52,35 +53,6 @@ typedef enum
     CPU_STATE_WRITE,                // CPU is writing to memory
     NUM_CPU_STATES
 } cpu_state_t;
-
-typedef union
-{
-    uint16_t addr;
-    struct
-    {
-        uint8_t low_byte;
-        uint8_t high_byte;
-    } bytes;
-} cpu_addr_t;
-
-typedef struct
-{
-    // Registers
-    cpu_addr_t  PC;     // Program Counter
-    uint8_t     SP;     // Stack Pointer
-    uint8_t     A;      // Accumulator Register
-    uint8_t     X;      // Index Regster X
-    uint8_t     Y;      // Index Register Y
-    uint8_t     P;      // Processor Status Register
-
-    // Tracking data
-    uint32_t    cycle_count;
-    uint32_t    state;                  // Current point in the opcode state machine
-    uint8_t     current_opcode;         // Holds the opcode currently being processed
-    uint8_t     current_opcode_cycles;  // Number of cycles that were spent processing the current opcode
-    cpu_addr_t  effective_address;      // Address of the opcode operand
-    uint16_t    operand;                // Store operand obtained from opcode
-} cpu_t;
 
 // Populates source register with contents of destination register, and sets status bits
 // Registers MUST be set through this function. They must not be modified directly

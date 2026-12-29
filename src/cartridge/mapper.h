@@ -26,9 +26,9 @@ typedef struct
 } INES_Header_t;
 
 typedef struct {
-    status_t (*mapper_load)(FILE* rom, INES_Header_t* header);
-    status_t (*mapper_read)(uint16_t addr, uint8_t *data);
-    status_t (*mapper_write)(uint16_t addr, uint8_t data);
+    status_t (*mapper_load)(void* cartridge, FILE* rom);
+    status_t (*mapper_read)(void* cartridge, uint16_t addr, uint8_t *data);
+    status_t (*mapper_write)(void* cartridge, uint16_t addr, uint8_t data);
 } mapper_api_t;
 
 // Return the mapper functions corresponding to the mapper number.

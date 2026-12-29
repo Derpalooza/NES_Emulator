@@ -8,8 +8,8 @@
 #include "status.h"
 #include "mapper.h"
 
-status_t nrom_load(FILE* rom, INES_Header_t* header);
-status_t nrom_read(uint16_t addr, uint8_t *data);
-status_t nrom_write(uint16_t addr, uint8_t data);
+status_t nrom_load(void* context, FILE* rom);
+status_t nrom_read(void* context, uint16_t addr, uint8_t *data);
+status_t nrom_write(void* context, uint16_t addr, uint8_t data);
 
 #endif

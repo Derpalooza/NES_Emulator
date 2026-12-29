@@ -18,9 +18,9 @@ typedef struct
 // Load ROM from the specified file into cartridge memory
 status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path);
 
-status_t cartridge_read(uint16_t addr, uint8_t *data);
+status_t cartridge_read(cartridge_t* cartridge, uint16_t addr, uint8_t *data);
 
-status_t cartridge_write(uint16_t addr, uint8_t data);
+status_t cartridge_write(cartridge_t* cartridge, uint16_t addr, uint8_t data);
 
 status_t cartridge_deinit(cartridge_t* cartridge);
 

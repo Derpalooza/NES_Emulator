@@ -3,11 +3,10 @@
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <string.h>
 
 #include "mapper.h"
 #include "logger.h"
-
-static mapper_api_t* s_mapper_table = NULL;
 
 status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path)
 {
@@ -17,12 +16,14 @@ status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path)
     size_t bytes_read = 0;
     uint8_t mapper_number = 0;
 
-    s_mapper_table = NULL;
-
     if (rom_file_path == NULL || cartridge == NULL)
     {
         NES_LOG(NES_ERROR, "Invalid parameters/file path");
         status = STATUS_EINVALIDPARAMS;
+    }
+    else
+    {
+        memset(cartridge, 0x0, sizeof(cartridge_t));
     }
 
     if (status == STATUS_SUCCESS)
@@ -84,7 +85,7 @@ status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path)
         }
         else
         {
-            status = mapper_api->mapper_load(file, &header);
+            status = mapper_api->mapper_load(cartridge, file);
             if (status != STATUS_SUCCESS)
             {
                 NES_LOG(NES_ERROR, "nrom_load failed with rc = %d", status);
@@ -92,7 +93,6 @@ status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path)
             else
             { 
                 cartridge->mapper_ops = mapper_api;
-                s_mapper_table = mapper_api;
             }
         }
     }
@@ -105,13 +105,7 @@ status_t cartridge_init(cartridge_t* cartridge, const char* rom_file_path)
     return status;
 }
 
-status_t cartridge_deinit(cartridge_t* cartridge)
-{
-    status_t status = STATUS_SUCCESS;
-    return status;
-}
-
-status_t cartridge_read(uint16_t addr, uint8_t *data)
+status_t cartridge_read(cartridge_t* cartridge, uint16_t addr, uint8_t *data)
 {
     status_t status = STATUS_SUCCESS;
 
@@ -120,28 +114,58 @@ status_t cartridge_read(uint16_t addr, uint8_t *data)
         NES_LOG(NES_ERROR, "Data pointer is null");
         status = STATUS_EINVALIDPARAMS;
     }
-    else if (s_mapper_table == NULL || s_mapper_table->mapper_read == NULL)
+    else if (cartridge == NULL || cartridge->mapper_ops == NULL || cartridge->mapper_ops->mapper_read == NULL)
     {
         NES_LOG(NES_ERROR, "Mapper not properly initialized");
         status = STATUS_EINVALIDPARAMS;
     }
     else
     {
-        status = s_mapper_table->mapper_read(addr, data);
+        status = cartridge->mapper_ops->mapper_read(cartridge, addr, data);
     }
     return status;
 }
 
-status_t cartridge_write(uint16_t addr, uint8_t data)
+status_t cartridge_write(cartridge_t* cartridge, uint16_t addr, uint8_t data)
 {
     status_t status = STATUS_SUCCESS;
-    if (s_mapper_table == NULL || s_mapper_table->mapper_write == NULL)
+    if (cartridge == NULL || cartridge->mapper_ops == NULL || cartridge->mapper_ops->mapper_write == NULL)
     {
         NES_LOG(NES_ERROR, "Mapper not properly initialized");
         status = STATUS_EINVALIDPARAMS;
     }
     else {
-        status = s_mapper_table->mapper_write(addr, data);
+        status = cartridge->mapper_ops->mapper_write(cartridge, addr, data);
+    }
+
+    return status;
+}
+
+status_t cartridge_deinit(cartridge_t* cartridge)
+{
+    status_t status = STATUS_SUCCESS;
+
+    if (cartridge == NULL)
+    {
+        NES_LOG(NES_ERROR, "NULL cartridge pointer");
+        status = STATUS_EINVALIDPARAMS;
+    }
+
+    if (status == STATUS_SUCCESS)
+    {
+        if (cartridge->prg_rom != NULL)
+        {
+            free(cartridge->prg_rom);
+            cartridge->prg_rom = NULL;
+        }
+
+        if (cartridge->chr_rom != NULL)
+        {
+            free(cartridge->chr_rom);
+            cartridge->chr_rom = NULL;
+        }
+
+        memset(cartridge, 0x0, sizeof(cartridge_t));
     }
 
     return status;

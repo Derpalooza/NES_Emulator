@@ -10,21 +10,34 @@
 #include "cartridge.h"
 #include "logger.h"
 
-static const bus_events_t g_bus_events[NUM_BUS_DEVICES] = {
+static cpu_t        cpu         = {0};
+static memory_t     memory      = {0};
+static cartridge_t  cartridge   = {0};
+
+static const bus_device_t g_bus_devices[NUM_BUS_DEVICES] = {
     [BUS_DEVICE_CPU] = {
-        .on_clock_cycle = cpu_execute_cycle,
-        .on_read = NULL,
-        .on_write = NULL,
+        .events = {
+            .on_clock_cycle = cpu_execute_cycle,
+            .on_read = NULL,
+            .on_write = NULL,
+        },
+        .context = &cpu
     },
     [BUS_DEVICE_RAM] = {
-        .on_clock_cycle = NULL,
-        .on_read = memory_read,
-        .on_write = memory_write,
+        .events = {
+            .on_clock_cycle = NULL,
+            .on_read = memory_read,
+            .on_write = memory_write
+        },
+        .context = &memory
     },
     [BUS_DEVICE_PRG_ROM] = {
-        .on_clock_cycle = NULL,
-        .on_read = cartridge_read,
-        .on_write = cartridge_write,
+        .events = {
+            .on_clock_cycle = NULL,
+            .on_read = cartridge_read,
+            .on_write = cartridge_write,
+        },
+        .context = &cartridge
     },
 };
 
@@ -34,7 +47,7 @@ status_t bus_registration()
 
     for (int i = 0; i < NUM_BUS_DEVICES; i++)
     {
-        status = bus_register_device(i, &g_bus_events[i]);
+        status = bus_register_device(i, &g_bus_devices[i]);
         if (status != STATUS_SUCCESS)
         {
             NES_LOG(NES_ERROR, "bus_register_device failed with error %d for device %d", status, i);
@@ -48,14 +61,14 @@ status_t initialize_hardware()
 {
     status_t status = STATUS_SUCCESS;
 
-    status = memory_init();
+    status = memory_init(&memory);
     if (status != STATUS_SUCCESS)
     {
         NES_LOG(NES_ERROR, "memory_init failed with error %d", status);
         return status;
     }
 
-    status = cpu_init();
+    status = cpu_init(&cpu);
     if (status != STATUS_SUCCESS)
     {
         NES_LOG(NES_ERROR, "cpu_init failed with error %d", status);
@@ -121,8 +134,6 @@ int main(int argc, char *argv[])
     status_t status = STATUS_SUCCESS;
     const char* rom_file_path = NULL;
     int verbosity = 4;
-
-    cartridge_t cartridge = {0};
 
     for (int i = 1; i < argc; i++)
     {

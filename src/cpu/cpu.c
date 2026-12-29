@@ -1,6 +1,7 @@
 #include "cpu.h"
 
 #include <stdio.h>
+#include <string.h>
 
 #include "cpu_internal.h"
 
@@ -13,82 +14,99 @@
 #define CPU_RESET_VECTOR                   0xFFFC
 #define STACK_POINTER_RESET                0x00
 
-static cpu_t g_cpu = {0};
-
-status_t cpu_init()
+status_t cpu_init(cpu_t* cpu)
 {
     status_t status = STATUS_SUCCESS;
-
-    g_cpu = (cpu_t){0};
-
-    // Read start address
     uint8_t start_addr_lower = 0;
     uint8_t start_addr_upper = 0;
 
-    status = bus_read_byte(CPU_RESET_VECTOR, &start_addr_lower);
-    if (status != STATUS_SUCCESS)
+    if (cpu == NULL)
     {
-        NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
-        return status;
+        NES_LOG(NES_ERROR, "NULL CPU pointer");
+        status = STATUS_EINVALIDPARAMS;
+    }
+    else
+    {
+        memset(cpu, 0x0, sizeof(cpu_t));
     }
 
-    status = bus_read_byte(CPU_RESET_VECTOR+1, &start_addr_upper);
-    if (status != STATUS_SUCCESS)
+    if (status == STATUS_SUCCESS)
     {
-        NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
-        return status;
+        status = bus_read_byte(CPU_RESET_VECTOR, &start_addr_lower);
+        if (status != STATUS_SUCCESS)
+        {
+            NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
+        }
     }
 
-    g_cpu.PC.bytes.high_byte = start_addr_upper;
-    g_cpu.PC.bytes.low_byte = start_addr_lower;
+    if (status == STATUS_SUCCESS)
+    {
+        status = bus_read_byte(CPU_RESET_VECTOR+1, &start_addr_upper);
+        if (status != STATUS_SUCCESS)
+        {
+            NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
+        }
+    }
 
-    NES_LOG(NES_DEBUG, "Reset address == 0x%x", g_cpu.PC.addr);
+    if (status == STATUS_SUCCESS)
+    {
+        cpu->PC.bytes.high_byte = start_addr_upper;
+        cpu->PC.bytes.low_byte = start_addr_lower;
 
-    g_cpu.SP = STACK_POINTER_RESET;
+        NES_LOG(NES_DEBUG, "Reset address == 0x%x", cpu->PC.addr);
 
-    g_cpu.A = 0;
-    g_cpu.X = 0;
-    g_cpu.Y = 0;
-    g_cpu.P = STATUS_UNUSED_MASK;
+        cpu->SP = STACK_POINTER_RESET;
 
-    g_cpu.state = CPU_STATE_FETCH;
-    g_cpu.cycle_count = 0;
+        cpu->A = 0;
+        cpu->X = 0;
+        cpu->Y = 0;
+        cpu->P = STATUS_UNUSED_MASK;
 
-    g_cpu.current_opcode_cycles = 0;
-    g_cpu.operand = 0;
+        cpu->state = CPU_STATE_FETCH;
+        cpu->cycle_count = 0;
+
+        cpu->current_opcode_cycles = 0;
+        cpu->operand = 0;
+    }
 
     return status;
 }
 
-status_t cpu_execute_cycle(void)
+status_t cpu_execute_cycle(cpu_t* cpu)
 {
     status_t status = STATUS_SUCCESS;
 
-    if (g_cpu.state == CPU_STATE_FETCH)
+    if (cpu == NULL)
+    {
+        NES_LOG(NES_ERROR, "NULL cpu pointer");
+        return STATUS_EINVALIDPARAMS;
+    }
+
+    if (cpu->state == CPU_STATE_FETCH)
     {
         // Grab and save the next opcode
-        status = bus_read_byte(g_cpu.PC.addr, &g_cpu.current_opcode);
+        status = bus_read_byte(cpu->PC.addr, &cpu->current_opcode);
         if (status != STATUS_SUCCESS)
         {
             NES_LOG(NES_ERROR, "bus_read_byte failed with status = %d", status);
             return status;
         }
 
-        g_cpu.current_opcode_cycles = 0;
+        cpu->current_opcode_cycles = 0;
     }
 
     NES_LOG(NES_DEBUG, "PC = 0x%04x, opcode = 0x%02x, status = 0x%02x, X = 0x%02x, Y = 0x%02x, A = 0x%02x, stack = 0x%02x, state = %d",
-        g_cpu.PC.addr, g_cpu.current_opcode, g_cpu.P, g_cpu.X, g_cpu.Y, g_cpu.A, g_cpu.SP, g_cpu.state);
+        cpu->PC.addr, cpu->current_opcode, cpu->P, cpu->X, cpu->Y, cpu->A, cpu->SP, cpu->state);
 
-    opcode_t opcode_fn = get_opcode_jump_table(g_cpu.current_opcode);
+    opcode_t opcode_fn = get_opcode_jump_table(cpu->current_opcode);
     if (opcode_fn == NULL)
     {
-        NES_LOG(NES_ERROR, "Invalid opcode 0x%02x", g_cpu.current_opcode);
+        NES_LOG(NES_ERROR, "Invalid opcode 0x%02x", cpu->current_opcode);
         return STATUS_EINVALIDPARAMS;
     }
     else
     {
-        status = opcode_fn(&g_cpu);
+        status = opcode_fn(cpu);
         if (status != STATUS_SUCCESS)
         {
             NES_LOG(NES_ERROR, "Running opcode failed with status = %d", status);
@@ -97,12 +115,12 @@ status_t cpu_execute_cycle(void)
     }
 
     
-    g_cpu.cycle_count++;
-    g_cpu.current_opcode_cycles++;
+    cpu->cycle_count++;
+    cpu->current_opcode_cycles++;
 
-    if (g_cpu.state == CPU_STATE_FETCH)
+    if (cpu->state == CPU_STATE_FETCH)
     {
-        NES_LOG(NES_DEBUG, "Took %d cycles", g_cpu.current_opcode_cycles);
+        NES_LOG(NES_DEBUG, "Took %d cycles", cpu->current_opcode_cycles);
     }
     return 0;
 }
