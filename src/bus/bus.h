@@ -17,10 +17,6 @@ typedef enum
 {
     BUS_DEVICE_CPU = 0,
     BUS_DEVICE_RAM,
-    BUS_DEVICE_PPU,
-    BUS_DEVICE_APU,
-    BUS_DEVICE_EXPANSION_ROM,
-    BUS_DEVICE_SRAM,
     BUS_DEVICE_PRG_ROM,
     NUM_BUS_DEVICES,
 } bus_device_type_t;
@@ -29,6 +25,8 @@ typedef struct
 {
     bus_events_t    events;
     void*           context;
+    uint16_t        address;        // Address on the bus that the device is mapped to
+    uint16_t        size;           // Size of the mapped region (Set to 0 if the device is not memory mapped)
 } bus_device_t;
 
 // Initialize the bus before operation

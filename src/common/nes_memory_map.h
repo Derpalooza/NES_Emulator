@@ -15,6 +15,7 @@
 
 #define NES_RAM_MIRROR_START        0x0800
 #define NES_RAM_MIRROR_END          0x1FFF
+#define NES_RAM_MIRROR_SIZE         0x2000
 
 /* PPU registers: mirrored every 8 bytes */
 #define NES_PPU_REG_START           0x2000

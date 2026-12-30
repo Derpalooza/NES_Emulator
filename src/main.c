@@ -9,6 +9,7 @@
 #include "status.h"
 #include "cartridge.h"
 #include "logger.h"
+#include "nes_memory_map.h"
 
 static cpu_t        cpu         = {0};
 static memory_t     memory      = {0};
@@ -21,7 +22,9 @@ static const bus_device_t g_bus_devices[NUM_BUS_DEVICES] = {
             .on_read = NULL,
             .on_write = NULL,
         },
-        .context = &cpu
+        .context = &cpu,
+        .address = 0x0,
+        .size = 0x0,
     },
     [BUS_DEVICE_RAM] = {
         .events = {
@@ -29,7 +32,9 @@ static const bus_device_t g_bus_devices[NUM_BUS_DEVICES] = {
             .on_read = memory_read,
             .on_write = memory_write
         },
-        .context = &memory
+        .context = &memory,
+        .address = NES_RAM_START,
+        .size = NES_RAM_MIRROR_SIZE,
     },
     [BUS_DEVICE_PRG_ROM] = {
         .events = {
@@ -37,7 +42,9 @@ static const bus_device_t g_bus_devices[NUM_BUS_DEVICES] = {
             .on_read = cartridge_read,
             .on_write = cartridge_write,
         },
-        .context = &cartridge
+        .context = &cartridge,
+        .address = NES_PRG_ROM_START,
+        .size = NES_PRG_ROM_SIZE,
     },
 };
 
